@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Izuking | Plants</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:Arial,Helvetica,sans-serif;
+ background:#fff5f0;color:#171717;
+ min-width:320px
+}
+button,input{font:inherit}
+button{cursor:pointer}
+
+header{
+ position:fixed;top:0;left:0;width:100%;height:62px;
+ background:#14532d;color:white;display:flex;
+ align-items:center;justify-content:center;z-index:100;
+ box-shadow:0 2px 8px #00000015
+}
+header h1{font-size:clamp(20px,3vw,25px)}
+
+main{
+ width:min(1150px,100%);margin:auto;
+ padding:82px 18px 100px
+}
+.page-title{font-size:clamp(20px,3vw,25px);margin-bottom:19px}
+
+.product-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px
+}
+.product-card{
+ position:relative;background:white;border-radius:17px;
+ overflow:hidden;min-width:0;
+ box-shadow:0 3px 12px #00000012;
+ cursor:pointer;transition:transform .2s
+}
+.product-card:hover{transform:translateY(-3px)}
+
+.product-picture{
+ width:100%;height:clamp(145px,22vw,250px);
+ display:flex;align-items:center;justify-content:center;
+ background:#e3f1df;font-size:75px;overflow:hidden;
+ padding:8px
+}
+.product-picture img{
+ width:100%;height:100%;
+ object-fit:contain;display:block
+}
+.product-info{padding:14px}
+.product-info h2{
+ font-size:clamp(15px,2vw,20px);
+ margin-bottom:7px;overflow-wrap:anywhere
+}
+.description{
+ color:#666;min-height:35px;
+ line-height:1.4;font-size:14px;
+ overflow-wrap:anywhere
+}
+.price-row{
+ display:flex;align-items:center;gap:8px;
+ margin-top:12px;padding-right:45px;flex-wrap:wrap
+}
+.price{font-size:clamp(17px,2.3vw,22px);font-weight:bold}
+.old-price{color:#888;text-decoration:line-through;font-size:14px}
+
+.sale,.stock-label{
+ position:absolute;top:10px;z-index:2;
+ padding:6px 9px;border-radius:9px;color:white;font-size:12px
+}
+.sale{left:10px;background:#14532d}
+.stock-label{right:10px;background:#b91c1c}
+.out-of-stock{opacity:.7}
+
+.add-cart{
+ position:absolute;right:12px;bottom:12px;
+ width:43px;height:43px;border:0;border-radius:50%;
+ background:#14532d;color:white;font-size:25px;
+ display:flex;justify-content:center;align-items:center;z-index:3
+}
+.add-cart:disabled{background:#999;cursor:not-allowed}
+
+.search-container{display:none;margin-bottom:20px}
+.search-container.show{display:block}
+.search-box{
+ display:flex;align-items:center;background:white;
+ border:1px solid #e5e7eb;border-radius:13px;
+ padding:0 13px;height:49px;gap:10px
+}
+.search-icon{font-size:22px;color:#14532d}
+.search-box input{
+ flex:1;min-width:0;border:0;outline:0;
+ font-size:15px;background:transparent
+}
+.search-box button{
+ border:0;background:#f1f5f1;color:#14532d;
+ width:30px;height:30px;border-radius:50%;font-size:19px
+}
+.search-hint{font-size:12px;color:#888;margin:8px 5px 0}
+
+/* PRODUCT MODAL */
+.product-modal{
+ position:fixed;inset:0;background:#0009;z-index:500;
+ display:flex;align-items:center;justify-content:center;
+ padding:14px;opacity:0;visibility:hidden;transition:.25s
+}
+.product-modal.show{opacity:1;visibility:visible}
+.modal-content{
+ position:relative;background:white;width:100%;
+ max-width:540px;max-height:92vh;overflow-y:auto;
+ border-radius:18px;transform:scale(.96);transition:.25s
+}
+.product-modal.show .modal-content{transform:scale(1)}
+.modal-close{
+ position:absolute;top:10px;right:10px;
+ width:36px;height:36px;border:0;border-radius:50%;
+ background:white;font-size:25px;z-index:10;
+ box-shadow:0 2px 8px #0002
+}
+.modal-picture{
+ position:relative;width:100%;height:clamp(220px,48vw,360px);
+ display:flex;align-items:center;justify-content:center;
+ background:#e3f1df;overflow:hidden;padding:10px
+}
+.modal-picture img{width:100%;height:100%;object-fit:contain}
+.modal-thumbnails{
+ display:flex;gap:9px;padding:12px 15px;
+ overflow-x:auto;background:#fff;justify-content:flex-start
+}
+.modal-thumb{
+ width:65px;height:65px;flex-shrink:0;
+ border:2px solid transparent;border-radius:9px;
+ overflow:hidden;background:#e3f1df;padding:2px
+}
+.modal-thumb.active{border-color:#14532d}
+.modal-thumb img{width:100%;height:100%;object-fit:contain}
+.modal-details{padding:17px 20px 21px}
+.modal-details h2{font-size:clamp(21px,4vw,27px);margin-bottom:10px}
+.modal-description{color:#666;font-size:15px;line-height:1.6;margin-bottom:15px}
+.modal-price{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.modal-price .price{font-size:25px}
+.modal-stock{color:#14532d;font-size:14px;font-weight:bold;margin-bottom:16px}
+.modal-stock.unavailable{color:#dc2626}
+.modal-add-btn{
+ width:100%;padding:14px;border:0;border-radius:11px;
+ background:#14532d;color:white;font-size:16px;font-weight:bold
+}
+.modal-add-btn:disabled{background:#999}
+
+/* CART */
+#cartPage{display:none}
+.cart-item{
+ display:flex;align-items:center;gap:12px;
+ background:white;padding:12px;border-radius:14px;
+ margin-bottom:12px;box-shadow:0 2px 8px #0000000d;
+ min-width:0
+}
+.cart-image{
+ width:75px;height:75px;flex-shrink:0;
+ border-radius:10px;background:#e3f1df;
+ display:flex;align-items:center;justify-content:center;
+ font-size:35px;overflow:hidden;padding:3px
+}
+.cart-image img{width:100%;height:100%;object-fit:contain}
+.cart-details{flex:1;min-width:0}
+.cart-details h3{font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.cart-price{color:#14532d;font-weight:bold}
+.quantity-controls{display:flex;align-items:center;gap:11px;margin-top:8px}
+.quantity-controls button{
+ width:28px;height:28px;border:0;
+ background:#14532d;color:white;border-radius:50%;font-size:18px
+}
+.quantity-controls span{font-weight:bold}
+.remove-btn{
+ border:0;background:none;color:#dc2626;
+ font-size:12px;margin-top:7px
+}
+.item-subtotal{font-size:14px;white-space:nowrap}
+.cart-summary{
+ background:white;border-radius:14px;
+ padding:17px;margin-top:18px
+}
+.summary-row{
+ display:flex;justify-content:space-between;
+ gap:10px;margin-bottom:12px;font-size:15px
+}
+.total-row{
+ border-top:1px solid #ddd;padding-top:13px;
+ font-size:20px;font-weight:bold
+}
+.whatsapp-btn{
+ width:100%;padding:15px;margin-top:14px;
+ background:#16a34a;color:white;border:0;
+ border-radius:11px;font-size:16px;font-weight:bold
+}
+
+/* EMPTY STATES */
+.empty{
+ text-align:center;padding:55px 15px;color:#777;
+ grid-column:1/-1;background:white;border-radius:16px
+}
+.empty span{font-size:50px;display:block;margin-bottom:12px}
+.empty h3{color:#14532d;margin-bottom:8px}
+.continue-btn{
+ background:#14532d;color:white;border:0;
+ padding:12px 22px;border-radius:9px;margin-top:16px
+}
+.no-results{
+ grid-column:1/-1;background:white;
+ border-radius:16px;padding:40px 15px;text-align:center;color:#666
+}
+.no-results h3{color:#14532d;margin-bottom:8px}
+
+/* BOTTOM NAVIGATION */
+.bottom-nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ height:65px;background:white;border-top:1px solid #ddd;
+ display:flex;justify-content:space-around;align-items:center;z-index:100;
+ padding-bottom:env(safe-area-inset-bottom)
+}
+.bottom-nav a{
+ color:#555;text-decoration:none;display:flex;
+ flex-direction:column;align-items:center;gap:3px;
+ font-size:12px;position:relative;min-width:55px
+}
+.bottom-nav a.active{color:#14532d;font-weight:bold}
+.bottom-nav span:first-child{font-size:22px}
+.cart-count{
+ position:absolute;top:-5px;right:3px;
+ background:#dc2626;color:white;font-size:10px!important;
+ min-width:17px;height:17px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;padding:2px
+}
+
+/* TOAST */
+.toast{
+ position:fixed;bottom:78px;left:50%;
+ transform:translate(-50%,15px);background:#14532d;
+ color:white;padding:12px 17px;border-radius:25px;
+ font-size:13px;z-index:999;opacity:0;visibility:hidden;
+ transition:.25s;max-width:90%;text-align:center
+}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* DEVELOPER CREDIT FOOTER */
+.site-footer{
+ background:#14532d;
+ color:white;
+ text-align:center;
+ padding:22px 12px 85px;
+ margin-top:30px;
+ font-size:13px;
+ line-height:1.9;
+}
+.site-footer .footer-brand{
+ font-size:17px;
+ font-weight:bold;
+ margin-bottom:5px;
+}
+.site-footer strong{
+ font-size:14px;
+ letter-spacing:.3px;
+}
+.site-footer a{
+ color:#d1fae5;
+ text-decoration:none;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+.site-footer a:hover{text-decoration:underline}
+.site-footer .copyright{
+ margin-top:8px;
+ font-size:12px;
+ color:#d1fae5;
+}
+
+/* TABLET */
+@media(min-width:700px){
+ .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* LAPTOP */
+@media(min-width:1050px){
+ .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* MOBILE */
+@media(max-width:600px){
+ header{height:56px}
+ main{padding:72px 10px 88px}
+ .page-title{margin-bottom:14px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-card{border-radius:13px}
+ .product-picture{height:clamp(120px,35vw,175px);padding:5px}
+ .product-info{padding:9px}
+ .product-info h2{font-size:15px}
+ .description{font-size:12px;min-height:34px}
+ .price-row{gap:5px;margin-top:9px;padding-right:36px}
+ .price{font-size:17px}
+ .old-price{font-size:12px}
+ .sale,.stock-label{top:7px;padding:5px 6px;font-size:9px;border-radius:7px}
+ .sale{left:7px}
+ .stock-label{right:7px}
+ .add-cart{width:35px;height:35px;right:7px;bottom:8px;font-size:22px}
+ .cart-item{gap:8px;padding:9px}
+ .cart-image{width:58px;height:58px}
+ .cart-details h3{font-size:13px}
+ .cart-price{font-size:13px}
+ .item-subtotal{font-size:12px}
+ .modal-details{padding:15px}
+ .modal-thumbnails{padding:9px 12px}
+ .modal-thumb{width:57px;height:57px}
+ .toast{bottom:74px}
+ .site-footer{font-size:12px;padding-bottom:85px}
+}
+
+/* VERY SMALL MOBILE */
+@media(max-width:360px){
+ main{padding-left:7px;padding-right:7px}
+ .product-grid{gap:7px}
+ .product-info{padding:8px}
+ .product-info h2{font-size:14px}
+ .description{font-size:11px}
+ .price{font-size:15px}
+ .add-cart{width:32px;height:32px}
+ .cart-image{width:50px;height:50px}
+ .item-subtotal{font-size:11px}
+}
+
+/* REDUCE MOTION */
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header><h1>🌿 Izuking</h1></header>
+
+<main>
+<section id="homePage">
+ <h2 class="page-title">Our Plants 🌱</h2>
+
+ <div class="search-container" id="searchContainer">
+  <div class="search-box">
+   <span class="search-icon">⌕</span>
+   <input type="text" id="searchInput" placeholder="Search plants..." autocomplete="off">
+   <button onclick="clearSearch()">×</button>
+  </div>
+  <p class="search-hint">Search by plant name</p>
+ </div>
+
+ <div id="productGrid" class="product-grid"></div>
+</section>
+
+<section id="cartPage">
+ <h2 class="page-title">My Cart 🛒</h2>
+ <div id="cartItems"></div>
+ <div id="cartSummary"></div>
+</section>
+</main>
+
+<!-- PRODUCT MODAL -->
+<div class="product-modal" id="productModal" onclick="closeModalOutside(event)">
+ <div class="modal-content">
+  <button class="modal-close" onclick="closeProductModal()">×</button>
+  <div class="modal-picture" id="modalPicture"></div>
+  <div class="modal-thumbnails" id="modalThumbnails"></div>
+
+  <div class="modal-details">
+   <h2 id="modalName"></h2>
+   <p class="modal-description" id="modalDescription"></p>
+   <div class="modal-price" id="modalPrice"></div>
+   <p class="modal-stock" id="modalStock"></p>
+   <button class="modal-add-btn" id="modalAddButton">Add to Cart 🛒</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+ <a href="#" class="active" id="homeNav" onclick="showPage('home');return false;">
+  <span>🏠</span><span>Home</span>
+ </a>
+ <a href="#" id="searchNav" onclick="searchPlants();return false;">
+  <span>🔍</span><span>Search</span>
+ </a>
+ <a href="#" id="cartNav" onclick="showPage('cart');return false;">
+  <span>🛒</span><span class="cart-count" id="cartCount">0</span><span>Cart</span>
+ </a>
+</nav>
+
+<!-- DEVELOPER CREDIT -->
+<footer class="site-footer">
+ <p class="footer-brand">🌿 Izuking</p>
+ <p>Thank you for visiting our plant store!</p>
+ <p>Designed & Developed by <strong>YN Sai Krishna</strong></p>
+ <p>
+  Contact:
+  <a href="mailto:saikrishnayn23@gmail.com">
+   saikrishnayn23@gmail.com
+  </a>
+ </p>
+ <p class="copyright">© 2026 Izuking. All Rights Reserved.</p>
+</footer>
+
+<script>
+/* SETTINGS */
+const WHATSAPP_NUMBER="916360009258";
+const STORAGE_KEY="izukingPlants";
+const CART_KEY="izukingCart";
+
+/* DEFAULT PRODUCTS */
+const starterPlants=[
+ {id:1,name:"Peace Lily",description:"Air-purifying indoor plant",price:549,originalPrice:650,image:"🪴",inStock:true},
+ {id:2,name:"Anthurium Red",description:"Long-lasting flowering plant",price:699,originalPrice:800,image:"🌺",inStock:true},
+ {id:3,name:"Money Plant",description:"Easy care, grows anywhere",price:199,originalPrice:199,image:"🌿",inStock:true},
+ {id:4,name:"Snake Plant",description:"Low light, low water",price:349,originalPrice:420,image:"🌱",inStock:true},
+ {id:5,name:"Lucky Bamboo",description:"Beautiful plant for your home",price:399,originalPrice:450,image:"🎋",inStock:true},
+ {id:6,name:"Jade Plant",description:"Small succulent for your desk",price:249,originalPrice:299,image:"🪴",inStock:true},
+ {id:7,name:"Areca Palm",description:"Fresh green decorative plant",price:799,originalPrice:899,image:"🌴",inStock:false}
+];
+
+/* STORAGE */
+function getPlants(){
+ const saved=localStorage.getItem(STORAGE_KEY);
+
+ if(saved===null){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(starterPlants));
+  return starterPlants;
+ }
+
+ try{
+  const plants=JSON.parse(saved);
+  return Array.isArray(plants)?plants:[];
+ }catch{return [];}
+}
+
+function getCart(){
+ try{
+  const cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+  return Array.isArray(cart)?cart:[];
+ }catch{return [];}
+}
+
+function saveCart(cart){
+ localStorage.setItem(CART_KEY,JSON.stringify(cart));
+ updateCartCount();
+}
+
+/* HELPERS */
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[ch]);
+}
+
+function money(amount){
+ return Number(amount||0).toLocaleString("en-IN");
+}
+
+/* GET ALL PHOTOS FROM ADMIN */
+function getPlantImages(plant){
+ if(Array.isArray(plant.images)&&plant.images.length){
+  return plant.images.filter(photo=>typeof photo==="string"&&photo.length>0).slice(0,3);
+ }
+
+ if(plant.image&&/^(https?:\/\/|data:image\/)/i.test(String(plant.image))){
+  return [plant.image];
+ }
+
+ return [];
+}
+
+function getPlantImage(plant){
+ const images=getPlantImages(plant);
+ return images.length?images[0]:(plant.image||"🪴");
+}
+
+/* SAFE IMAGE DISPLAY */
+function getPicture(image,name){
+ image=String(image||"🪴").trim();
+
+ if(/^(https?:\/\/|data:image\/)/i.test(image)){
+  return `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" onerror="this.style.display='none';this.parentElement.textContent='🪴'">`;
+ }
+
+ return escapeHtml(image);
+}
+
+/* TOAST */
+function showToast(message){
+ const toast=document.getElementById("toast");
+ toast.textContent="✓ "+message;
+ toast.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
+}
+
+/* PRODUCT CARD HTML */
+function createProductCard(plant){
+ const hasSale=Number(plant.originalPrice)>Number(plant.price);
+
+ return `
+ <article class="product-card" data-product-id="${escapeHtml(plant.id)}">
+  ${hasSale?'<span class="sale">SALE</span>':""}
+  ${!plant.inStock?'<span class="stock-label">OUT OF STOCK</span>':""}
+
+  <div class="product-picture">
+   ${getPicture(getPlantImage(plant),plant.name)}
+  </div>
+
+  <div class="product-info">
+   <h2>${escapeHtml(plant.name)}</h2>
+   <p class="description">${escapeHtml(plant.description||"")}</p>
+   <div class="price-row">
+    <span class="price">₹${money(plant.price)}</span>
+    ${hasSale?`<span class="old-price">₹${money(plant.originalPrice)}</span>`:""}
+   </div>
+  </div>
+
+  <button class="add-cart" data-add="${escapeHtml(plant.id)}"
+   ${!plant.inStock?"disabled":""}>+</button>
+ </article>`;
+}
+
+/* RENDER PRODUCTS */
+function renderPlants(){
+ const grid=document.getElementById("productGrid");
+ const plants=getPlants();
+
+ if(!plants.length){
+  grid.innerHTML=`<div class="empty"><span>🌱</span><h3>No plants available</h3></div>`;
+  return;
+ }
+
+ grid.innerHTML=plants.map(createProductCard).join("");
+}
+
+/* PRODUCT MODAL AND GALLERY */
+let selectedProductId=null;
+let selectedImageIndex=0;
+
+function showModalImage(plant,index){
+ const images=getPlantImages(plant);
+ const picture=document.getElementById("modalPicture");
+
+ selectedImageIndex=index;
+
+ if(images.length){
+  picture.innerHTML=`<img src="${escapeHtml(images[index])}" alt="${escapeHtml(plant.name)}" onerror="this.style.display='none';this.parentElement.textContent='🪴'">`;
+ }else{
+  picture.textContent=plant.image||"🪴";
+ }
+
+ document.querySelectorAll(".modal-thumb").forEach((thumb,i)=>{
+  thumb.classList.toggle("active",i===index);
+ });
+}
+
+function openProductModal(id){
+ const plant=getPlants().find(p=>String(p.id)===String(id));
+ if(!plant)return;
+
+ selectedProductId=plant.id;
+
+ const hasSale=Number(plant.originalPrice)>Number(plant.price);
+ const images=getPlantImages(plant);
+
+ document.getElementById("modalName").textContent=plant.name;
+ document.getElementById("modalDescription").textContent=plant.description||"";
+
+ document.getElementById("modalPrice").innerHTML=`
+  <span class="price">₹${money(plant.price)}</span>
+  ${hasSale?`<span class="old-price">₹${money(plant.originalPrice)}</span>`:""}
+ `;
+
+ const stock=document.getElementById("modalStock");
+ stock.textContent=plant.inStock?"✓ Available in stock":"✕ Currently out of stock";
+ stock.className=plant.inStock?"modal-stock":"modal-stock unavailable";
+
+ const addButton=document.getElementById("modalAddButton");
+ addButton.disabled=!plant.inStock;
+ addButton.textContent=plant.inStock?"Add to Cart 🛒":"Currently Unavailable";
+
+ const thumbnails=document.getElementById("modalThumbnails");
+
+ if(images.length>1){
+  thumbnails.innerHTML=images.map((image,index)=>`
+   <button type="button" class="modal-thumb ${index===0?"active":""}"
+    data-image-index="${index}" aria-label="View photo ${index+1}">
+    <img src="${escapeHtml(image)}" alt="Photo ${index+1}">
+   </button>
+  `).join("");
+  thumbnails.style.display="flex";
+ }else{
+  thumbnails.innerHTML="";
+  thumbnails.style.display="none";
+ }
+
+ showModalImage(plant,0);
+
+ document.getElementById("productModal").classList.add("show");
+ document.body.style.overflow="hidden";
+}
+
+document.getElementById("modalThumbnails").addEventListener("click",function(event){
+ const button=event.target.closest("[data-image-index]");
+ if(!button||selectedProductId===null)return;
+
+ const plant=getPlants().find(p=>String(p.id)===String(selectedProductId));
+ if(!plant)return;
+
+ showModalImage(plant,Number(button.dataset.imageIndex));
+});
+
+function closeProductModal(){
+ document.getElementById("productModal").classList.remove("show");
+ document.body.style.overflow="";
+ selectedProductId=null;
+}
+
+function closeModalOutside(event){
+ if(event.target.id==="productModal")closeProductModal();
+}
+
+/* ADD TO CART */
+function addToCart(id){
+ const plant=getPlants().find(p=>String(p.id)===String(id));
+ if(!plant||!plant.inStock)return;
+
+ const cart=getCart();
+ const existing=cart.find(item=>String(item.id)===String(id));
+
+ if(existing)existing.quantity++;
+ else cart.push({id:plant.id,quantity:1});
+
+ saveCart(cart);
+ showToast(plant.name+" added to cart");
+}
+
+/* CART COUNT */
+function updateCartCount(){
+ const count=getCart().reduce((total,item)=>total+Number(item.quantity||0),0);
+ document.getElementById("cartCount").textContent=count;
+}
+
+/* RENDER CART */
+function renderCart(){
+ const cartContainer=document.getElementById("cartItems");
+ const summaryContainer=document.getElementById("cartSummary");
+ const plants=getPlants();
+ const cart=getCart();
+
+ const validCart=cart.filter(item=>{
+  const plant=plants.find(p=>String(p.id)===String(item.id));
+  return plant&&plant.inStock&&Number.isInteger(Number(item.quantity))&&Number(item.quantity)>0;
+ });
+
+ if(validCart.length!==cart.length)saveCart(validCart);
+
+ if(!validCart.length){
+  cartContainer.innerHTML=`
+   <div class="empty">
+    <span>🛒</span><h3>Your cart is empty</h3>
+    <p>Add some beautiful plants to your cart.</p>
+    <button class="continue-btn" onclick="showPage('home')">Continue Shopping</button>
+   </div>`;
+  summaryContainer.innerHTML="";
+  return;
+ }
+
+ let total=0,totalItems=0;
+
+ cartContainer.innerHTML=validCart.map(item=>{
+  const plant=plants.find(p=>String(p.id)===String(item.id));
+  const subtotal=Number(plant.price)*Number(item.quantity);
+
+  total+=subtotal;
+  totalItems+=Number(item.quantity);
+
+  return `
+   <div class="cart-item">
+    <div class="cart-image">${getPicture(getPlantImage(plant),plant.name)}</div>
+
+    <div class="cart-details">
+     <h3>${escapeHtml(plant.name)}</h3>
+     <div class="cart-price">₹${money(plant.price)}</div>
+
+     <div class="quantity-controls">
+      <button data-cart-action="decrease" data-id="${escapeHtml(item.id)}">−</button>
+      <span>${item.quantity}</span>
+      <button data-cart-action="increase" data-id="${escapeHtml(item.id)}">+</button>
+     </div>
+
+     <button class="remove-btn" data-cart-action="remove" data-id="${escapeHtml(item.id)}">Remove</button>
+    </div>
+
+    <strong class="item-subtotal">₹${money(subtotal)}</strong>
+   </div>`;
+ }).join("");
+
+ summaryContainer.innerHTML=`
+  <div class="cart-summary">
+   <div class="summary-row"><span>Total Items</span><strong>${totalItems}</strong></div>
+   <div class="summary-row total-row"><span>Total Amount</span><span>₹${money(total)}</span></div>
+   <button class="whatsapp-btn" onclick="orderOnWhatsApp()">🟢 Order on WhatsApp</button>
+  </div>`;
+}
+
+/* CHANGE QUANTITY */
+function changeQuantity(id,action){
+ let cart=getCart();
+ const item=cart.find(p=>String(p.id)===String(id));
+ if(!item)return;
+
+ if(action==="increase"){
+  const plant=getPlants().find(p=>String(p.id)===String(id));
+  if(!plant||!plant.inStock)return;
+  item.quantity++;
+ }
+
+ if(action==="decrease"){
+  item.quantity--;
+  if(item.quantity<=0)cart=cart.filter(p=>String(p.id)!==String(id));
+ }
+
+ if(action==="remove"){
+  cart=cart.filter(p=>String(p.id)!==String(id));
+  showToast("Product removed from cart");
+ }
+
+ saveCart(cart);
+ renderCart();
+}
+
+/* WHATSAPP ORDER */
+function orderOnWhatsApp(){
+ const plants=getPlants();
+ const cart=getCart();
+
+ if(!cart.length)return;
+
+ if(!/^91\d{10}$/.test(WHATSAPP_NUMBER)){
+  showToast("Please configure WhatsApp number");
+  return;
+ }
+
+ let total=0,totalItems=0;
+ let message="🌿 *IZUKING - NEW PLANT ORDER*\n\n";
+ message+="Hello! I would like to order these plants:\n\n";
+
+ cart.forEach((item,index)=>{
+  const plant=plants.find(p=>String(p.id)===String(item.id));
+  if(!plant||!plant.inStock)return;
+
+  const subtotal=Number(plant.price)*Number(item.quantity);
+  total+=subtotal;
+  totalItems+=Number(item.quantity);
+
+  message+=`${index+1}. *${plant.name}*\n`;
+  message+=`Quantity: ${item.quantity}\n`;
+  message+=`Price: ₹${money(plant.price)}\n`;
+  message+=`Subtotal: ₹${money(subtotal)}\n\n`;
+ });
+
+ if(total<=0)return;
+
+ message+="------------------------\n";
+ message+=`Total Items: ${totalItems}\n`;
+ message+=`*TOTAL AMOUNT: ₹${money(total)}*\n\n`;
+ message+="Please confirm my order and share the payment and delivery details.\n\n";
+ message+="Thank you! 🌱";
+
+ window.open(
+  "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),
+  "_blank"
+ );
+}
+
+/* NAVIGATION */
+function showPage(page){
+ const home=document.getElementById("homePage");
+ const cart=document.getElementById("cartPage");
+
+ const homeNav=document.getElementById("homeNav");
+ const cartNav=document.getElementById("cartNav");
+ const searchNav=document.getElementById("searchNav");
+
+ if(page==="home"){
+  home.style.display="block";
+  cart.style.display="none";
+
+  homeNav.classList.add("active");
+  cartNav.classList.remove("active");
+  searchNav.classList.remove("active");
+
+  document.getElementById("searchContainer").classList.remove("show");
+  document.getElementById("searchInput").value="";
+  renderPlants();
+ }else{
+  home.style.display="none";
+  cart.style.display="block";
+
+  homeNav.classList.remove("active");
+  cartNav.classList.add("active");
+  searchNav.classList.remove("active");
+
+  renderCart();
+ }
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* SEARCH */
+function searchPlants(){
+ showPage("home");
+ document.getElementById("searchContainer").classList.add("show");
+ document.getElementById("searchNav").classList.add("active");
+ document.getElementById("searchInput").focus();
+}
+
+function filterPlants(){
+ const query=document.getElementById("searchInput").value.trim().toLowerCase();
+
+ const filtered=getPlants().filter(plant=>
+  String(plant.name||"").toLowerCase().includes(query)
+ );
+
+ const grid=document.getElementById("productGrid");
+
+ if(!filtered.length){
+  grid.innerHTML=`
+   <div class="no-results">
+    <h3>🔍 No plants found</h3>
+    <p>Try searching with another plant name.</p>
+   </div>`;
+  return;
+ }
+
+ grid.innerHTML=filtered.map(createProductCard).join("");
+}
+
+function clearSearch(){
+ document.getElementById("searchInput").value="";
+ filterPlants();
+ document.getElementById("searchInput").focus();
+}
+
+/* CLICK EVENTS */
+document.addEventListener("click",function(event){
+ const addButton=event.target.closest("[data-add]");
+
+ if(addButton){
+  event.stopPropagation();
+  addToCart(addButton.dataset.add);
+  return;
+ }
+
+ const cartButton=event.target.closest("[data-cart-action]");
+
+ if(cartButton){
+  changeQuantity(cartButton.dataset.id,cartButton.dataset.cartAction);
+  return;
+ }
+
+ const productCard=event.target.closest("[data-product-id]");
+
+ if(productCard)openProductModal(productCard.dataset.productId);
+});
+
+/* MODAL ADD BUTTON */
+document.getElementById("modalAddButton").addEventListener("click",function(){
+ if(selectedProductId===null)return;
+
+ addToCart(selectedProductId);
+ closeProductModal();
+});
+
+/* ESCAPE KEY */
+document.addEventListener("keydown",function(event){
+ if(event.key==="Escape")closeProductModal();
+});
+
+/* SEARCH INPUT */
+document.getElementById("searchInput").addEventListener("input",filterPlants);
+
+/* ADMIN DATA SYNC */
+window.addEventListener("storage",function(event){
+ if(event.key===STORAGE_KEY){
+  const homeVisible=document.getElementById("homePage").style.display!=="none";
+
+  if(homeVisible){
+   if(document.getElementById("searchInput").value.trim())filterPlants();
+   else renderPlants();
+  }
+
+  if(document.getElementById("cartPage").style.display!=="none"){
+   renderCart();
+  }
+
+  if(selectedProductId!==null){
+   const updatedPlant=getPlants().find(p=>String(p.id)===String(selectedProductId));
+
+   if(updatedPlant){
+    openProductModal(updatedPlant.id);
+   }else{
+    closeProductModal();
+   }
+  }
+ }
+
+ if(event.key===CART_KEY){
+  updateCartCount();
+  if(document.getElementById("cartPage").style.display!=="none")renderCart();
+ }
+});
+
+/* INITIALIZE */
+renderPlants();
+updateCartCount();
+</script>
+
+</body>
+</html>

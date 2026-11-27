@@ -1,0 +1,1727 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Izuking | Admin Panel</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f7f3;
+    color:#17231b;
+}
+
+body.locked{
+    overflow:hidden;
+}
+
+/* ADMIN LOGIN */
+
+#adminLogin{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:#f4f7f3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.login-card{
+    background:white;
+    width:100%;
+    max-width:370px;
+    padding:32px 25px;
+    border-radius:17px;
+    text-align:center;
+    box-shadow:0 5px 25px #00000012;
+}
+
+.login-icon{
+    font-size:48px;
+    margin-bottom:12px;
+}
+
+.login-card h2{
+    color:#14532d;
+    margin-bottom:10px;
+}
+
+.login-card p{
+    color:#647067;
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:22px;
+}
+
+.login-card input{
+    text-align:center;
+    font-size:25px;
+    letter-spacing:12px;
+    padding:13px;
+    margin-bottom:15px;
+}
+
+.login-card button{
+    width:100%;
+    background:#14532d;
+    color:white;
+    padding:13px;
+}
+
+#loginError{
+    color:#dc2626;
+    font-size:13px;
+    margin-top:13px;
+    min-height:18px;
+}
+
+/* HEADER */
+
+header{
+    background:#14532d;
+    color:white;
+    min-height:70px;
+    padding:14px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+}
+
+header h1{
+    font-size:22px;
+}
+
+.header-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+header a,
+.logout-btn{
+    color:white;
+    text-decoration:none;
+    border:1px solid #ffffff80;
+    border-radius:8px;
+    padding:10px 13px;
+    font-size:13px;
+    background:transparent;
+    white-space:nowrap;
+}
+
+/* MAIN */
+
+main{
+    width:min(950px,100%);
+    margin:25px auto;
+    padding:0 16px 40px;
+}
+
+.intro{
+    margin-bottom:20px;
+}
+
+.intro h2{
+    color:#14532d;
+    margin-bottom:7px;
+}
+
+.intro p{
+    color:#647067;
+    font-size:14px;
+    line-height:1.5;
+}
+
+/* CARDS */
+
+.form-card,
+.list-card{
+    background:white;
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 2px 12px #0000000a;
+    margin-bottom:20px;
+}
+
+.form-card h3,
+.list-card h3{
+    margin-bottom:18px;
+    color:#14532d;
+}
+
+/* FORM */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+label{
+    display:block;
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+input,
+textarea{
+    width:100%;
+    border:1px solid #cbd5ce;
+    border-radius:8px;
+    padding:12px;
+    font:inherit;
+    background:white;
+}
+
+input:focus,
+textarea:focus{
+    outline:none;
+    border-color:#14532d;
+    box-shadow:0 0 0 2px #14532d15;
+}
+
+textarea{
+    min-height:85px;
+    resize:vertical;
+}
+
+.field.full{
+    grid-column:1/-1;
+}
+
+/* PHOTO UPLOAD */
+
+.upload-area{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.upload-box{
+    border:2px dashed #a9c5af;
+    background:#f7faf7;
+    border-radius:12px;
+    padding:20px 12px;
+    text-align:center;
+    cursor:pointer;
+    min-height:125px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0;
+}
+
+.upload-box:hover{
+    border-color:#14532d;
+    background:#eff7f0;
+}
+
+.upload-icon{
+    font-size:30px;
+    margin-bottom:8px;
+}
+
+.upload-box strong{
+    color:#14532d;
+    font-size:14px;
+}
+
+.upload-box p{
+    font-size:12px;
+    color:#778078;
+    margin-top:6px;
+}
+
+.file-input{
+    position:absolute;
+    width:1px;
+    height:1px;
+    opacity:0;
+    overflow:hidden;
+    pointer-events:none;
+}
+
+.photo-count{
+    color:#14532d;
+    font-size:13px;
+    font-weight:bold;
+    margin-top:15px;
+}
+
+.photo-preview{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-top:12px;
+}
+
+.photo-item{
+    position:relative;
+    aspect-ratio:1/1;
+    border-radius:11px;
+    overflow:hidden;
+    background:#f1f5f1;
+    border:1px solid #e0e8e1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.photo-item img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
+}
+
+.photo-number{
+    position:absolute;
+    left:7px;
+    bottom:7px;
+    background:#14532d;
+    color:white;
+    padding:5px 9px;
+    border-radius:6px;
+    font-size:11px;
+}
+
+.remove-photo{
+    position:absolute;
+    right:7px;
+    top:7px;
+    width:29px;
+    height:29px;
+    padding:0;
+    border-radius:50%;
+    background:#dc2626;
+    color:white;
+    font-size:19px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.upload-hint{
+    color:#647067;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:10px;
+}
+
+.stock-field{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding-top:8px;
+}
+
+.stock-field input{
+    width:auto;
+}
+
+/* BUTTONS */
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:0;
+    border-radius:8px;
+    padding:12px 16px;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:14px;
+    touch-action:manipulation;
+}
+
+.save-btn{
+    background:#14532d;
+    color:white;
+}
+
+.save-btn:hover{
+    background:#166534;
+}
+
+.cancel-btn{
+    background:#e8eee9;
+    color:#26372b;
+}
+
+button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+/* PLANT LIST */
+
+.plant-list{
+    display:grid;
+    gap:13px;
+}
+
+.plant-row{
+    border:1px solid #e2e8e3;
+    border-radius:11px;
+    padding:13px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.plant-images{
+    width:85px;
+    min-width:85px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:4px;
+}
+
+.plant-images img{
+    width:100%;
+    height:40px;
+    object-fit:contain;
+    background:#f1f5f1;
+    border-radius:6px;
+}
+
+.plant-images .single-image{
+    grid-column:1/-1;
+    height:75px;
+}
+
+.plant-emoji{
+    width:85px;
+    min-width:85px;
+    height:75px;
+    background:#f1f5f1;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+}
+
+.plant-details{
+    flex:1;
+    min-width:0;
+}
+
+.plant-details strong{
+    display:block;
+    margin-bottom:6px;
+}
+
+.plant-details small{
+    color:#647067;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+
+.status{
+    display:inline-block;
+    margin-top:6px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.available{
+    color:#16803d;
+}
+
+.unavailable{
+    color:#b42318;
+}
+
+.row-actions{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+}
+
+.edit-btn{
+    background:#e8f1eb;
+    color:#14532d;
+}
+
+.delete-btn{
+    background:#feeceb;
+    color:#b42318;
+}
+
+.empty{
+    color:#647067;
+    padding:15px 0;
+}
+
+.notice{
+    color:#647067;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:13px;
+}
+
+/* MOBILE */
+
+@media(max-width:620px){
+
+    header{
+        padding:13px 12px;
+        min-height:62px;
+    }
+
+    header h1{
+        font-size:15px;
+    }
+
+    header a,
+    .logout-btn{
+        font-size:10px;
+        padding:9px 7px;
+    }
+
+    .header-actions{
+        gap:5px;
+    }
+
+    main{
+        margin-top:18px;
+        padding:0 11px 30px;
+    }
+
+    .form-card,
+    .list-card{
+        padding:15px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .field.full{
+        grid-column:auto;
+    }
+
+    .upload-area{
+        gap:8px;
+    }
+
+    .upload-box{
+        padding:15px 7px;
+        min-height:115px;
+    }
+
+    .upload-box strong{
+        font-size:12px;
+    }
+
+    .upload-box p{
+        font-size:11px;
+    }
+
+    .photo-preview{
+        gap:8px;
+    }
+
+    .photo-number{
+        font-size:10px;
+        padding:4px 6px;
+    }
+
+    .plant-row{
+        align-items:flex-start;
+        flex-wrap:wrap;
+        gap:10px;
+    }
+
+    .plant-details{
+        flex:1;
+        min-width:calc(100% - 105px);
+    }
+
+    .row-actions{
+        width:100%;
+        padding-left:95px;
+    }
+
+    .row-actions button{
+        flex:1;
+    }
+
+    .actions button{
+        flex:1;
+    }
+}
+
+@media(max-width:360px){
+
+    header h1{
+        font-size:13px;
+    }
+
+    header a,
+    .logout-btn{
+        font-size:9px;
+    }
+}
+</style>
+</head>
+
+<body class="locked">
+
+<!-- ADMIN LOGIN SCREEN -->
+
+<div id="adminLogin">
+
+    <div class="login-card">
+
+        <div class="login-icon">🔐</div>
+
+        <h2>Izuking Admin</h2>
+
+        <p>
+            Enter your 4-digit admin passcode
+            to access plant management.
+        </p>
+
+        <form id="loginForm">
+
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="••••"
+                maxlength="4"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">
+                Unlock Admin Page
+            </button>
+
+        </form>
+
+        <div id="loginError"></div>
+
+    </div>
+
+</div>
+
+<!-- ADMIN HEADER -->
+
+<header>
+
+    <h1>🌿 Izuking – Admin Panel</h1>
+
+    <div class="header-actions">
+
+        <a href="index.html">
+            Customer Page ↗
+        </a>
+
+        <button class="logout-btn" id="logoutButton" type="button">
+            🔒 Logout
+        </button>
+
+    </div>
+
+</header>
+
+<main>
+
+    <section class="intro">
+        <h2>Manage Your Plants</h2>
+        <p>
+            Add plants, upload photos, update prices and manage stock.
+        </p>
+    </section>
+
+    <!-- ADD / EDIT PLANT -->
+
+    <section class="form-card">
+
+        <h3 id="formTitle">Add New Plant</h3>
+
+        <form id="plantForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+
+                    <label for="plantName">Plant Name *</label>
+
+                    <input
+                        id="plantName"
+                        type="text"
+                        placeholder="e.g. Peace Lily"
+                        required
+                        maxlength="60"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="plantPrice">Selling Price (₹) *</label>
+
+                    <input
+                        id="plantPrice"
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="549"
+                        required
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="originalPrice">Original Price (₹)</label>
+
+                    <input
+                        id="originalPrice"
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="650"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label for="plantDescription">Description</label>
+
+                    <textarea
+                        id="plantDescription"
+                        placeholder="Describe your plant..."
+                    ></textarea>
+
+                </div>
+
+                <div class="field full">
+
+                    <label>Plant Photos (Maximum 3)</label>
+
+                    <div class="upload-area">
+
+                        <label class="upload-box" for="galleryPhotos">
+
+                            <div class="upload-icon">🖼️</div>
+
+                            <strong>Choose from Gallery</strong>
+
+                            <p>Select photos from your device</p>
+
+                        </label>
+
+                        <input
+                            class="file-input"
+                            type="file"
+                            id="galleryPhotos"
+                            accept="image/*"
+                            multiple
+                        >
+
+                        <label class="upload-box" for="cameraPhoto">
+
+                            <div class="upload-icon">📸</div>
+
+                            <strong>Take a Photo</strong>
+
+                            <p>Use your phone camera</p>
+
+                        </label>
+
+                        <input
+                            class="file-input"
+                            type="file"
+                            id="cameraPhoto"
+                            accept="image/*"
+                            capture="environment"
+                        >
+
+                    </div>
+
+                    <div class="photo-count" id="photoCount">
+                        0 / 3 Photos Selected
+                    </div>
+
+                    <div class="photo-preview" id="photoPreview"></div>
+
+                    <p class="upload-hint">
+                        Add up to 3 photos. Use the red × button to remove
+                        individual photos. Images are automatically compressed.
+                    </p>
+
+                </div>
+
+                <div class="field full">
+
+                    <label class="stock-field">
+
+                        <input
+                            id="plantStock"
+                            type="checkbox"
+                            checked
+                        >
+
+                        Plant is in stock
+
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button
+                    class="save-btn"
+                    id="saveButton"
+                    type="submit"
+                >
+                    Add Plant
+                </button>
+
+                <button
+                    class="cancel-btn"
+                    id="cancelButton"
+                    type="button"
+                    hidden
+                >
+                    Cancel Edit
+                </button>
+
+            </div>
+
+        </form>
+
+        <p class="notice">
+            Products are saved in browser localStorage.
+            Admin and customer pages must use the same website origin
+            to share products.
+        </p>
+
+    </section>
+
+    <!-- PLANT LIST -->
+
+    <section class="list-card">
+
+        <h3>Your Plants (<span id="plantCount">0</span>)</h3>
+
+        <div id="plantList" class="plant-list"></div>
+
+    </section>
+
+</main>
+
+<script>
+
+/* ==================================
+   ADMIN SECURITY - BASIC FRONTEND GATE
+================================== */
+
+const ADMIN_PASSCODE = "7423";
+
+const loginScreen = document.getElementById("adminLogin");
+const loginForm = document.getElementById("loginForm");
+const passwordInput = document.getElementById("adminPassword");
+const loginError = document.getElementById("loginError");
+const logoutButton = document.getElementById("logoutButton");
+
+function lockAdmin(){
+
+    sessionStorage.removeItem("izukingAdminLoggedIn");
+
+    document.body.classList.add("locked");
+
+    loginScreen.style.display = "flex";
+
+    passwordInput.value = "";
+    loginError.textContent = "";
+}
+
+function unlockAdmin(){
+
+    sessionStorage.setItem(
+        "izukingAdminLoggedIn",
+        "true"
+    );
+
+    loginScreen.style.display = "none";
+
+    document.body.classList.remove("locked");
+
+    passwordInput.value = "";
+    loginError.textContent = "";
+}
+
+function checkAdminLogin(){
+
+    const loggedIn =
+        sessionStorage.getItem("izukingAdminLoggedIn") === "true";
+
+    if(loggedIn){
+
+        loginScreen.style.display = "none";
+        document.body.classList.remove("locked");
+
+    }else{
+
+        loginScreen.style.display = "flex";
+        document.body.classList.add("locked");
+    }
+}
+
+loginForm.addEventListener("submit",function(event){
+
+    event.preventDefault();
+
+    if(passwordInput.value === ADMIN_PASSCODE){
+
+        unlockAdmin();
+
+    }else{
+
+        loginError.textContent =
+            "Incorrect passcode. Please try again.";
+
+        passwordInput.value = "";
+        passwordInput.focus();
+    }
+});
+
+logoutButton.addEventListener("click",function(){
+
+    lockAdmin();
+
+});
+
+checkAdminLogin();
+
+
+/* ==================================
+   PLANT MANAGEMENT
+================================== */
+
+const STORAGE_KEY = "izukingPlants";
+const MAX_PHOTOS = 3;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+
+/* DEFAULT PRODUCTS */
+
+const starterPlants = [
+    {
+        id:1,
+        name:"Peace Lily",
+        description:"Air-purifying indoor plant",
+        price:549,
+        originalPrice:650,
+        image:"🪴",
+        inStock:true
+    },
+    {
+        id:2,
+        name:"Anthurium Red",
+        description:"Long-lasting flowering plant",
+        price:699,
+        originalPrice:800,
+        image:"🌺",
+        inStock:true
+    },
+    {
+        id:3,
+        name:"Money Plant",
+        description:"Easy-care green indoor plant",
+        price:299,
+        originalPrice:350,
+        image:"🌿",
+        inStock:true
+    },
+    {
+        id:4,
+        name:"Lucky Bamboo",
+        description:"Beautiful plant for your home",
+        price:399,
+        originalPrice:450,
+        image:"🎋",
+        inStock:true
+    },
+    {
+        id:5,
+        name:"Snake Plant",
+        description:"Low-maintenance indoor plant",
+        price:499,
+        originalPrice:599,
+        image:"🪴",
+        inStock:true
+    },
+    {
+        id:6,
+        name:"Jade Plant",
+        description:"Small succulent for your desk",
+        price:249,
+        originalPrice:299,
+        image:"🌱",
+        inStock:true
+    },
+    {
+        id:7,
+        name:"Areca Palm",
+        description:"Fresh green decorative plant",
+        price:799,
+        originalPrice:899,
+        image:"🌴",
+        inStock:false
+    }
+];
+
+
+/* ELEMENTS */
+
+const form = document.getElementById("plantForm");
+
+const plantList = document.getElementById("plantList");
+
+const galleryInput = document.getElementById("galleryPhotos");
+
+const cameraInput = document.getElementById("cameraPhoto");
+
+const photoPreview = document.getElementById("photoPreview");
+
+const saveButton = document.getElementById("saveButton");
+
+let editingId = null;
+
+let selectedPhotos = [];
+
+
+/* STORAGE */
+
+function getPlants(){
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if(saved === null){
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(starterPlants)
+        );
+
+        return [...starterPlants];
+    }
+
+    try{
+
+        const plants = JSON.parse(saved);
+
+        return Array.isArray(plants) ? plants : [];
+
+    }catch(error){
+
+        console.error("Storage error:",error);
+
+        return [];
+    }
+}
+
+function savePlants(plants){
+
+    try{
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(plants)
+        );
+
+        renderPlants();
+
+        return true;
+
+    }catch(error){
+
+        console.error(error);
+
+        alert(
+            "Unable to save products. Browser storage may be full. " +
+            "Try using fewer or smaller photos."
+        );
+
+        return false;
+    }
+}
+
+
+/* HELPERS */
+
+function escapeHtml(value){
+
+    return String(value ?? "").replace(/[&<>"']/g,ch=>({
+
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+
+    })[ch]);
+}
+
+function money(value){
+
+    return Number(value || 0).toLocaleString("en-IN");
+}
+
+function getPlantPhotos(plant){
+
+    if(
+        Array.isArray(plant.images) &&
+        plant.images.length
+    ){
+
+        return plant.images.slice(0,MAX_PHOTOS);
+    }
+
+    if(
+        typeof plant.image === "string" &&
+        (
+            plant.image.startsWith("data:image/") ||
+            plant.image.startsWith("https://") ||
+            plant.image.startsWith("http://")
+        )
+    ){
+
+        return [plant.image];
+    }
+
+    return [];
+}
+
+
+/* IMAGE COMPRESSION */
+
+function compressImage(file){
+
+    return new Promise((resolve,reject)=>{
+
+        if(!file.type.startsWith("image/")){
+
+            reject(new Error("Please select an image."));
+
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(event){
+
+            const img = new Image();
+
+            img.onload = function(){
+
+                const canvas = document.createElement("canvas");
+
+                const MAX_WIDTH = 1100;
+                const MAX_HEIGHT = 1100;
+
+                let width = img.width;
+                let height = img.height;
+
+                const ratio = Math.min(
+                    1,
+                    MAX_WIDTH / width,
+                    MAX_HEIGHT / height
+                );
+
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext("2d");
+
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0,0,width,height);
+
+                ctx.drawImage(
+                    img,
+                    0,
+                    0,
+                    width,
+                    height
+                );
+
+                const compressed = canvas.toDataURL(
+                    "image/jpeg",
+                    0.72
+                );
+
+                resolve(compressed);
+            };
+
+            img.onerror = function(){
+
+                reject(new Error("Unable to open this image."));
+            };
+
+            img.src = event.target.result;
+        };
+
+        reader.onerror = function(){
+
+            reject(new Error("Unable to read this file."));
+        };
+
+        reader.readAsDataURL(file);
+    });
+}
+
+
+/* PHOTO PREVIEW */
+
+function renderPhotoPreview(){
+
+    document.getElementById("photoCount").textContent =
+        `${selectedPhotos.length} / ${MAX_PHOTOS} Photos Selected`;
+
+    photoPreview.innerHTML = selectedPhotos.map((photo,index)=>`
+
+        <div class="photo-item">
+
+            <img
+                src="${escapeHtml(photo)}"
+                alt="Plant photo ${index+1}"
+            >
+
+            <span class="photo-number">
+                Photo ${index+1}
+            </span>
+
+            <button
+                type="button"
+                class="remove-photo"
+                data-remove-photo="${index}"
+                aria-label="Remove photo"
+            >
+                ×
+            </button>
+
+        </div>
+
+    `).join("");
+}
+
+
+/* CAMERA AND GALLERY UPLOAD */
+
+async function handlePhotoSelection(files){
+
+    if(!files || !files.length) return;
+
+    const remaining = MAX_PHOTOS - selectedPhotos.length;
+
+    if(remaining <= 0){
+
+        alert("Maximum 3 photos allowed.");
+
+        galleryInput.value = "";
+        cameraInput.value = "";
+
+        return;
+    }
+
+    const filesToUpload = Array.from(files).slice(0,remaining);
+
+    if(files.length > remaining){
+
+        alert(`You can add only ${remaining} more photo(s).`);
+    }
+
+    const uploadBoxes = document.querySelectorAll(".upload-box");
+
+    uploadBoxes.forEach(box=>{
+        box.style.opacity = "0.5";
+    });
+
+    try{
+
+        for(const file of filesToUpload){
+
+            if(!file.type.startsWith("image/")){
+
+                alert(`${file.name} is not a valid image.`);
+
+                continue;
+            }
+
+            if(file.size > MAX_FILE_SIZE){
+
+                alert(`${file.name} is larger than 10 MB.`);
+
+                continue;
+            }
+
+            try{
+
+                const compressed = await compressImage(file);
+
+                if(selectedPhotos.length < MAX_PHOTOS){
+
+                    selectedPhotos.push(compressed);
+
+                    renderPhotoPreview();
+                }
+
+            }catch(error){
+
+                console.error(error);
+
+                alert(`Unable to process ${file.name}.`);
+            }
+        }
+
+    }finally{
+
+        uploadBoxes.forEach(box=>{
+            box.style.opacity = "1";
+        });
+
+        galleryInput.value = "";
+        cameraInput.value = "";
+    }
+}
+
+galleryInput.addEventListener("change",function(){
+
+    handlePhotoSelection(this.files);
+});
+
+cameraInput.addEventListener("change",function(){
+
+    handlePhotoSelection(this.files);
+});
+
+
+/* REMOVE PHOTO */
+
+photoPreview.addEventListener("click",function(event){
+
+    const button = event.target.closest("[data-remove-photo]");
+
+    if(!button) return;
+
+    const index = Number(button.dataset.removePhoto);
+
+    selectedPhotos.splice(index,1);
+
+    renderPhotoPreview();
+});
+
+
+/* RENDER PLANTS */
+
+function renderPlants(){
+
+    const plants = getPlants();
+
+    document.getElementById("plantCount").textContent =
+        plants.length;
+
+    if(!plants.length){
+
+        plantList.innerHTML = `
+            <p class="empty">
+                No plants added yet. Add your first plant above.
+            </p>
+        `;
+
+        return;
+    }
+
+    plantList.innerHTML = plants.map(plant=>{
+
+        const photos = getPlantPhotos(plant);
+
+        let imageHtml = "";
+
+        if(photos.length){
+
+            imageHtml = photos.map((photo,index)=>{
+
+                const singleClass =
+                    photos.length === 1 ? "single-image" : "";
+
+                return `
+                    <img
+                        class="${singleClass}"
+                        src="${escapeHtml(photo)}"
+                        alt="Plant photo ${index+1}"
+                    >
+                `;
+
+            }).join("");
+
+        }else{
+
+            imageHtml = `
+                <div class="plant-emoji">
+                    ${escapeHtml(plant.image || "🪴")}
+                </div>
+            `;
+        }
+
+        return `
+
+            <article class="plant-row">
+
+                <div class="plant-images">
+                    ${imageHtml}
+                </div>
+
+                <div class="plant-details">
+
+                    <strong>
+                        ${escapeHtml(plant.name)}
+                    </strong>
+
+                    <small>
+
+                        Price: ₹${money(plant.price)}
+
+                        ${
+                            Number(plant.originalPrice) > 0
+                            ? " · Original: ₹" + money(plant.originalPrice)
+                            : ""
+                        }
+
+                        <br>
+
+                        ${escapeHtml(plant.description || "No description")}
+
+                        <br>
+
+                        ${photos.length} photo(s)
+
+                    </small>
+
+                    <span class="status ${
+                        plant.inStock ? "available" : "unavailable"
+                    }">
+
+                        ${plant.inStock ? "● In Stock" : "● Out of Stock"}
+
+                    </span>
+
+                </div>
+
+                <div class="row-actions">
+
+                    <button
+                        class="edit-btn"
+                        type="button"
+                        data-action="edit"
+                        data-id="${escapeHtml(plant.id)}"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        class="delete-btn"
+                        type="button"
+                        data-action="delete"
+                        data-id="${escapeHtml(plant.id)}"
+                    >
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+
+        `;
+
+    }).join("");
+}
+
+
+/* RESET FORM */
+
+function resetForm(){
+
+    form.reset();
+
+    editingId = null;
+
+    selectedPhotos = [];
+
+    galleryInput.value = "";
+    cameraInput.value = "";
+
+    renderPhotoPreview();
+
+    document.getElementById("plantStock").checked = true;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Plant";
+
+    saveButton.textContent = "Add Plant";
+
+    document.getElementById("cancelButton").hidden = true;
+}
+
+
+/* ADD OR UPDATE PLANT */
+
+form.addEventListener("submit",function(event){
+
+    event.preventDefault();
+
+    const name =
+        document.getElementById("plantName").value.trim();
+
+    const price =
+        Number(document.getElementById("plantPrice").value);
+
+    const originalValue =
+        document.getElementById("originalPrice").value;
+
+    const originalPrice =
+        originalValue === "" ? 0 : Number(originalValue);
+
+    const description =
+        document.getElementById("plantDescription").value.trim();
+
+    const inStock =
+        document.getElementById("plantStock").checked;
+
+    if(
+        !name ||
+        !Number.isFinite(price) ||
+        price < 0 ||
+        !Number.isFinite(originalPrice) ||
+        originalPrice < 0
+    ){
+
+        alert("Please enter valid product details.");
+
+        return;
+    }
+
+    if(originalPrice > 0 && originalPrice < price){
+
+        alert("Original price should not be less than selling price.");
+
+        return;
+    }
+
+    if(selectedPhotos.length > MAX_PHOTOS){
+
+        alert("Maximum 3 photos allowed.");
+
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try{
+
+        const plants = getPlants();
+
+        const existingIndex = plants.findIndex(
+            plant => String(plant.id) === String(editingId)
+        );
+
+        const existingPlant =
+            existingIndex !== -1 ? plants[existingIndex] : null;
+
+        const finalPhotos = [...selectedPhotos];
+
+        const oldImage = existingPlant?.image || "🪴";
+
+        const plantData = {
+
+            id: existingPlant
+                ? existingPlant.id
+                : Date.now(),
+
+            name: name,
+
+            description: description,
+
+            price: price,
+
+            originalPrice: originalPrice,
+
+            image: finalPhotos.length
+                ? finalPhotos[0]
+                : (
+                    oldImage.startsWith?.("data:image/")
+                    ? "🪴"
+                    : oldImage
+                ),
+
+            images: finalPhotos,
+
+            inStock: inStock
+        };
+
+        if(existingIndex !== -1){
+
+            plants[existingIndex] = plantData;
+
+        }else{
+
+            plants.push(plantData);
+        }
+
+        if(savePlants(plants)){
+
+            resetForm();
+
+            alert("Plant saved successfully!");
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+        alert("Something went wrong while saving the product.");
+
+    }finally{
+
+        saveButton.disabled = false;
+
+        saveButton.textContent =
+            editingId !== null ? "Save Changes" : "Add Plant";
+    }
+});
+
+
+/* EDIT AND DELETE */
+
+plantList.addEventListener("click",function(event){
+
+    const button = event.target.closest("button[data-action]");
+
+    if(!button) return;
+
+    const id = button.dataset.id;
+
+    const action = button.dataset.action;
+
+    const plants = getPlants();
+
+    const plant = plants.find(
+        item => String(item.id) === String(id)
+    );
+
+    if(!plant) return;
+
+    if(action === "edit"){
+
+        editingId = plant.id;
+
+        document.getElementById("plantName").value =
+            plant.name || "";
+
+        document.getElementById("plantPrice").value =
+            plant.price ?? "";
+
+        document.getElementById("originalPrice").value =
+            plant.originalPrice || "";
+
+        document.getElementById("plantDescription").value =
+            plant.description || "";
+
+        document.getElementById("plantStock").checked =
+            Boolean(plant.inStock);
+
+        selectedPhotos = getPlantPhotos(plant);
+
+        renderPhotoPreview();
+
+        document.getElementById("formTitle").textContent =
+            "Edit Plant";
+
+        saveButton.textContent = "Save Changes";
+
+        document.getElementById("cancelButton").hidden = false;
+
+        window.scrollTo({
+            top:0,
+            behavior:"smooth"
+        });
+    }
+
+    if(action === "delete"){
+
+        if(!confirm(`Delete "${plant.name}"?`)) return;
+
+        const updatedPlants = plants.filter(
+            item => String(item.id) !== String(id)
+        );
+
+        if(savePlants(updatedPlants)){
+
+            if(String(editingId) === String(id)){
+                resetForm();
+            }
+
+            alert("Plant deleted successfully.");
+        }
+    }
+});
+
+
+/* CANCEL EDIT */
+
+document.getElementById("cancelButton")
+    .addEventListener("click",resetForm);
+
+
+/* CUSTOMER PAGE SYNC */
+
+window.addEventListener("storage",function(event){
+
+    if(event.key === STORAGE_KEY){
+        renderPlants();
+    }
+});
+
+
+/* START */
+
+renderPlants();
+
+renderPhotoPreview();
+
+</script>
+
+</body>
+</html>
